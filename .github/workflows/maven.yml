@@ -22,6 +22,13 @@ jobs:
           java-version: "11"
           cache: maven
 
+      # The site is public and not ours. Stop early if it does not serve its page here.
+      - name: Check that the site answers
+        run: |
+          status=$(curl -sL -m 30 -o page.html -w '%{http_code}' https://www.automationexercise.com || true)
+          echo "HTTP $status, title: $(grep -oiPm1 '(?<=<title>)[^<]+' page.html || echo none)"
+          grep -q 'href="/login"' page.html
+
       - name: Run Chrome without a window
         run: sed -i 's/^headless=false/headless=true/' src/test/resources/config.properties
 
