@@ -1,8 +1,8 @@
-name: UI tests
+name: Build
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -10,9 +10,9 @@ permissions:
   contents: read
 
 jobs:
-  ui-tests:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -22,26 +22,7 @@ jobs:
           java-version: "11"
           cache: maven
 
-      # The site is public and not ours. Stop early if it does not serve its page here.
-      - name: Check that the site answers
-        run: |
-          status=$(curl -sL -m 30 -o page.html -w '%{http_code}' https://www.automationexercise.com || true)
-          echo "HTTP $status, title: $(grep -oiPm1 '(?<=<title>)[^<]+' page.html || echo none)"
-          grep -q 'href="/login"' page.html
-
-      - name: Run Chrome without a window
-        run: sed -i 's/^headless=false/headless=true/' src/test/resources/config.properties
-
-      # testFullCheckoutSuccess is left out: it needs an account on the site.
-      - name: Run the tests
-        run: mvn -B test "-Dtest=Workflow1_RegistrationLoginTest,Workflow2_ProductSearchCartTest,Workflow3_CheckoutTest#testGuestCheckoutBlocked"
-
-      - name: Keep the report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-report
-          path: |
-            test-output/ExtentReport.html
-            target/surefire-reports/*.txt
-          if-no-files-found: ignore
+      # This does not run the UI tests. The site answers Selenium with
+      # "403 Access denied" from GitHub's servers, so they run locally.
+      - name: Compile the framework and the tests
+        run: mvn -B test-compile

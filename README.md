@@ -51,5 +51,5 @@ To change the browser or run without a window, edit `src/test/resources/config.p
 
 - Login with wrong details, failed registration, searches with no results, cart quantities and declined payments. Data for several of these is ready in `dataproviders`, but no test uses it yet.
 - The unusual search tests only check that the page source shows no uncaught error. They do not prove the site is secure.
-- GitHub Actions does not run the full checkout, because it needs an account.
+- GitHub Actions only checks that the code compiles. The site refuses Selenium from GitHub servers with a 403 error, so the tests run locally. A green check does not mean the tests passed.
 - The tests use a live public site, so they can fail when the site is slow or changes.
